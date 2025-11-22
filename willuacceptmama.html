@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surprise Gift</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      background: #f7f7f7;
+      overflow: hidden;
+      margin: 0;
+      text-align: center;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    #yesIntro {
+      background: #4CAF50;
+      color: white;
+    }
+    #yes, #no {
+      padding: 15px 30px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    #yes {
+      background: #4CAF50;
+      color: white;
+      transition: transform 0.3s ease;
+    }
+    #no {
+      background: #f44336;
+      color: white;
+    }
+    #popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 10;
+    }
+    #popup img {
+      width: 80vw;
+      max-width: 400px;
+      height: auto;
+    }
+    #yay {
+      font-size: 8vw;
+      font-weight: bold;
+      margin-top: 10px;
+      color: black;
+      text-shadow: none;
+    }
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      top: -10px;
+      animation: fall 3s linear infinite;
+      border-radius: 50%;
+      z-index: 5;
+    }
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+    @keyframes shakeGrow {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.2) rotate(-10deg); }
+      50% { transform: scale(1.2) rotate(10deg); }
+      75% { transform: scale(1.2) rotate(-5deg); }
+      100% { transform: scale(1.2) rotate(0deg); }
+    }
+    .shakeGrow {
+      animation: shakeGrow 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro section -->
+  <div id="intro">
+    <h1 id="introText">Do you wanna know why you clicked on this website?</h1>
+    <button id="yesIntro">YES</button>
+  </div>
+
+  <!-- Main gift section -->
+  <div id="giftSection" style="display:none;">
+    <h1>Will you accept my gift? 🥺</h1>
+    <div id="buttons">
+      <button id="yes">Yes</button>
+      <button id="no">No</button>
+    </div>
+  </div>
+
+  <!-- GIF + YAY -->
+  <div id="popup">
+    <img src="https://i.imgur.com/6rZFbp9.gif" alt="Gif" />
+    <div id="yay">YAY!!! 🎉</div>
+  </div>
+
+  <!-- Dropbox audio -->
+  <audio id="dancingAudio" src="https://www.dropbox.com/scl/fi/l88kza3pqbseqmi8kavj5/toothless-dancing.mp3?rlkey=p7exk55eiuth8p708ukysclak&st=cy4qydfh&dl=1" loop preload="auto"></audio>
+
+  <script>
+    const introText = document.getElementById("introText");
+    const yesIntro = document.getElementById("yesIntro");
+    const intro = document.getElementById("intro");
+    const giftSection = document.getElementById("giftSection");
+
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const popup = document.getElementById("popup");
+    const dancingAudio = document.getElementById("dancingAudio");
+
+    let yesSize = 1;
+    let introStep = 0;
+
+    // Intro button animation & step
+    yesIntro.addEventListener("click", () => {
+      if (introStep === 0) {
+        introText.textContent = "U REALLY WANT TO KNOW?";
+        yesIntro.textContent = "YES!!!!!!!!!!!";
+
+        yesIntro.classList.add("shakeGrow");
+        setTimeout(() => yesIntro.classList.remove("shakeGrow"), 500);
+
+        introStep = 1;
+      } else {
+        intro.style.display = "none";
+        giftSection.style.display = "block";
+      }
+    });
+
+    // Move No button randomly
+    function moveNoButton() {
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    // Enlarge Yes button and move No button
+    noBtn.addEventListener("click", () => {
+      yesSize += 0.3;
+      yesBtn.style.transform = `scale(${yesSize})`;
+      moveNoButton();
+    });
+
+    // Make No button dodge cursor
+    noBtn.addEventListener("mouseenter", () => {
+      moveNoButton();
+    });
+
+    // Click Yes to show GIF, confetti & play audio
+    yesBtn.addEventListener("click", () => {
+      giftSection.style.display = "none";
+      popup.style.display = "block";
+
+      dancingAudio.currentTime = 0;
+      dancingAudio.play().catch((error) => {
+        console.error("Audio failed to play:", error);
+      });
+
+      continuousConfetti();
+    });
+
+    // Confetti functions
+    function createConfetti() {
+      for (let i = 0; i < 100; i++) {
+        let confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+        confetti.style.animationDuration = 2 + Math.random() * 3 + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 6000);
+      }
+    }
+
+    function continuousConfetti() {
+      setInterval(createConfetti, 800);
+    }
+
+    window.addEventListener("resize", () => {
+      if (popup.style.display === "block") {
+        popup.style.top = "50%";
+        popup.style.left = "50%";
+      }
+    });
+  </script>
+
+</body>
+</html>
